@@ -30,6 +30,9 @@ public class Player extends EntityShooter {
     int spellCards;
     private long score;
 
+    // Jumlah item POINT yang dikumpulkan.
+    private int points = 0;
+
     private List<GameObserver> observers = new ArrayList<>();
 
     private int grazeCount = 0;
@@ -110,6 +113,7 @@ public class Player extends EntityShooter {
             observer.onSpellCardsChanged(spellCards);
             observer.onPowerChanged(power);
             observer.onGrazeChanged(grazeCount);
+            observer.onPointsChanged(points);
         }
     }
 
@@ -117,31 +121,57 @@ public class Player extends EntityShooter {
         observers.remove(observer);
     }
 
-    private void notifyScoreChanged(){
-        for (GameObserver obs : observers) obs.onScoreChanged(score);
+    private void notifyScoreChanged() {
+        for (GameObserver obs : observers) {
+            obs.onScoreChanged(score);
+        }
     }
-    private void notifyHpChanged(){
-        for (GameObserver obs : observers) obs.onHpChanged(hp);
+
+    private void notifyHpChanged() {
+        for (GameObserver obs : observers) {
+            obs.onHpChanged(hp);
+        }
     }
-    private void notifyLivesChanged(){
-        for (GameObserver obs : observers) obs.onLivesChanged(lives);
+
+    private void notifyLivesChanged() {
+        for (GameObserver obs : observers) {
+            obs.onLivesChanged(lives);
+        }
     }
-    private void notifySpellCardsChanged(){
-        for (GameObserver obs : observers) obs.onSpellCardsChanged(spellCards);
+
+    private void notifySpellCardsChanged() {
+        for (GameObserver obs : observers) {
+            obs.onSpellCardsChanged(spellCards);
+        }
     }
-    private void notifyPowerChanged(){
-        for (GameObserver obs : observers) obs.onPowerChanged(power);
+
+    private void notifyPowerChanged() {
+        for (GameObserver obs : observers) {
+            obs.onPowerChanged(power);
+        }
     }
-    private void notifyGrazeChanged(){
-        for (GameObserver obs : observers) obs.onGrazeChanged(grazeCount);
+
+    private void notifyGrazeChanged() {
+        for (GameObserver obs : observers) {
+            obs.onGrazeChanged(grazeCount);
+        }
+    }
+
+    private void notifyPointsChanged() {
+        for (GameObserver obs : observers) {
+            obs.onPointsChanged(points);
+        }
     }
 
     public void updateAnimationState(float dx) {
         AssetManager assets = AssetManager.getInstance();
+
         if (dx < 0) {
             if (currentDir != -1) {
                 currentDir = -1;
-                Animation<TextureRegion> anim = assets.getAnimation("player_left");
+                Animation<TextureRegion> anim =
+                    assets.getAnimation("player_left");
+
                 if (anim != null) {
                     setAnimation(anim);
                 }
@@ -149,7 +179,9 @@ public class Player extends EntityShooter {
         } else if (dx > 0) {
             if (currentDir != 1) {
                 currentDir = 1;
-                Animation<TextureRegion> anim = assets.getAnimation("player_right");
+                Animation<TextureRegion> anim =
+                    assets.getAnimation("player_right");
+
                 if (anim != null) {
                     setAnimation(anim);
                 }
@@ -157,7 +189,9 @@ public class Player extends EntityShooter {
         } else {
             if (currentDir != 0) {
                 currentDir = 0;
-                Animation<TextureRegion> anim = assets.getAnimation("player_idle");
+                Animation<TextureRegion> anim =
+                    assets.getAnimation("player_idle");
+
                 if (anim != null) {
                     setAnimation(anim);
                 }
@@ -182,46 +216,120 @@ public class Player extends EntityShooter {
             homingCooldown = 30f / 60f;
         } else if (power < 16) {
             mainShootingPattern = new FrontShot(normalSpeed, 48);
-            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
+            sideShootingPattern = new SideShot(
+                homingSpeed, 14, sideHOffset, sideVOffset,
+                leftAngle, rightAngle, true,
+                new HomingBulletMovement(360f),
+                "bullet_amulet_homing"
+            );
             homingCooldown = 30f / 60f;
         } else if (power < 32) {
-            mainShootingPattern = new SpreadShot(normalSpeed, 2, dualSpreadAngle, 30, 8f, null, null, null);
-            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
+            mainShootingPattern = new SpreadShot(
+                normalSpeed, 2, dualSpreadAngle, 30,
+                8f, null, null, null
+            );
+            sideShootingPattern = new SideShot(
+                homingSpeed, 14, sideHOffset, sideVOffset,
+                leftAngle, rightAngle, true,
+                new HomingBulletMovement(360f),
+                "bullet_amulet_homing"
+            );
             homingCooldown = 30f / 60f;
         } else if (power < 48) {
-            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26);
-            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
+            mainShootingPattern = new SpreadShot(
+                normalSpeed, 3, spreadAngle, 26
+            );
+            sideShootingPattern = new SideShot(
+                homingSpeed, 14, sideHOffset, sideVOffset,
+                leftAngle, rightAngle, true,
+                new HomingBulletMovement(360f),
+                "bullet_amulet_homing"
+            );
             homingCooldown = 30f / 60f;
         } else if (power < 64) {
-            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26);
-            sideShootingPattern = new SideShot(homingSpeed, 12, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
+            mainShootingPattern = new SpreadShot(
+                normalSpeed, 3, spreadAngle, 26
+            );
+            sideShootingPattern = new SideShot(
+                homingSpeed, 12, sideHOffset, sideVOffset,
+                leftAngle, rightAngle, true,
+                new HomingBulletMovement(360f),
+                "bullet_amulet_homing"
+            );
             homingCooldown = 15f / 60f;
         } else if (power < 80) {
-            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26);
+            mainShootingPattern = new SpreadShot(
+                normalSpeed, 3, spreadAngle, 26
+            );
             sideShootingPattern = new CompositeShootingPattern(
-                new SideShot(homingSpeed, 9, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
-                new SideShot(homingSpeed, 12, sideHOffset + 4f, sideVOffset, leftAngle + 30f, rightAngle - 30f, true, new HomingBulletMovement(360f), "bullet_amulet_homing")
+                new SideShot(
+                    homingSpeed, 9, sideHOffset, sideVOffset,
+                    leftAngle, rightAngle, true,
+                    new HomingBulletMovement(360f),
+                    "bullet_amulet_homing"
+                ),
+                new SideShot(
+                    homingSpeed, 12, sideHOffset + 4f, sideVOffset,
+                    leftAngle + 30f, rightAngle - 30f, true,
+                    new HomingBulletMovement(360f),
+                    "bullet_amulet_homing"
+                )
             );
             homingCooldown = 15f / 60f;
         } else if (power < 128) {
-            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26);
+            mainShootingPattern = new SpreadShot(
+                normalSpeed, 3, spreadAngle, 26
+            );
             sideShootingPattern = new CompositeShootingPattern(
-                new SideShot(homingSpeed, 8, sideHOffset, sideVOffset, leftAngle - 10f, rightAngle + 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
-                new SideShot(homingSpeed, 8, sideHOffset + 4f, sideVOffset, leftAngle + 10f, rightAngle - 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing")
+                new SideShot(
+                    homingSpeed, 8, sideHOffset, sideVOffset,
+                    leftAngle - 10f, rightAngle + 10f, true,
+                    new HomingBulletMovement(360f),
+                    "bullet_amulet_homing"
+                ),
+                new SideShot(
+                    homingSpeed, 8, sideHOffset + 4f, sideVOffset,
+                    leftAngle + 10f, rightAngle - 10f, true,
+                    new HomingBulletMovement(360f),
+                    "bullet_amulet_homing"
+                )
             );
             homingCooldown = 15f / 60f;
         } else {
-            mainShootingPattern = new SpreadShot(normalSpeed, 4, spreadAngle * 1.2f, 24, 16f, null, null, null);
+            mainShootingPattern = new SpreadShot(
+                normalSpeed, 4, spreadAngle * 1.2f,
+                24, 16f, null, null, null
+            );
             sideShootingPattern = new CompositeShootingPattern(
-                new SideShot(homingSpeed, 8, sideHOffset, sideVOffset, leftAngle - 10f, rightAngle + 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
-                new SideShot(homingSpeed, 8, sideHOffset + 4f, sideVOffset, leftAngle + 10f, rightAngle - 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
-                new SideShot(homingSpeed, 8, sideHOffset + 8f, sideVOffset, leftAngle + 30f, rightAngle - 30f, true, new HomingBulletMovement(360f), "bullet_amulet_homing")
+                new SideShot(
+                    homingSpeed, 8, sideHOffset, sideVOffset,
+                    leftAngle - 10f, rightAngle + 10f, true,
+                    new HomingBulletMovement(360f),
+                    "bullet_amulet_homing"
+                ),
+                new SideShot(
+                    homingSpeed, 8, sideHOffset + 4f, sideVOffset,
+                    leftAngle + 10f, rightAngle - 10f, true,
+                    new HomingBulletMovement(360f),
+                    "bullet_amulet_homing"
+                ),
+                new SideShot(
+                    homingSpeed, 8, sideHOffset + 8f, sideVOffset,
+                    leftAngle + 30f, rightAngle - 30f, true,
+                    new HomingBulletMovement(360f),
+                    "bullet_amulet_homing"
+                )
             );
             homingCooldown = 15f / 60f;
         }
 
         if (sideShootingPattern != null) {
-            setShootingPattern(new CompositeShootingPattern(mainShootingPattern, sideShootingPattern));
+            setShootingPattern(
+                new CompositeShootingPattern(
+                    mainShootingPattern,
+                    sideShootingPattern
+                )
+            );
         } else {
             setShootingPattern(mainShootingPattern);
         }
@@ -229,9 +337,12 @@ public class Player extends EntityShooter {
 
     public void collectItem(Item item) {
         if (item.isDestroyed()) return;
-        com.ryoma.frontend.systems.AudioManager.getInstance().playItemCollectSound();
+
+        com.ryoma.frontend.systems.AudioManager
+            .getInstance().playItemCollectSound();
 
         ItemType type = item.getItemTypeEnum();
+
         if (type != null) {
             switch (type) {
                 case POWER:
@@ -239,30 +350,50 @@ public class Player extends EntityShooter {
                     updatePowerStrategy();
                     notifyPowerChanged();
                     addScore(item.getScoreValue());
-                    System.out.println(name + " collected POWER item! Power increased to " + power);
+
+                    System.out.println(
+                        name + " collected POWER item! Power increased to " + power
+                    );
                     break;
+
                 case POINT:
+                    this.points++;
+                    notifyPointsChanged();
                     addScore(item.getScoreValue());
-                    System.out.println(name + " collected POINT item!");
+
+                    System.out.println(
+                        name + " collected POINT item! Points: " + points
+                    );
                     break;
+
                 case BOMB:
                     this.spellCards += 1;
                     notifySpellCardsChanged();
                     addScore(item.getScoreValue());
-                    System.out.println(name + " collected BOMB item! SpellCards: " + spellCards);
+
+                    System.out.println(
+                        name + " collected BOMB item! SpellCards: " + spellCards
+                    );
                     break;
+
                 case LIFE:
                     this.lives++;
                     this.hp = 100;
                     notifyLivesChanged();
                     notifyHpChanged();
                     addScore(item.getScoreValue());
-                    System.out.println(name + " collected LIFE item! Remaining Lives: " + lives);
+
+                    System.out.println(
+                        name + " collected LIFE item! Remaining Lives: " + lives
+                    );
                     break;
             }
         } else {
             addScore(item.getScoreValue());
-            System.out.println(name + " collected " + item.getItemType() + "!");
+
+            System.out.println(
+                name + " collected " + item.getItemType() + "!"
+            );
         }
 
         item.destroy();
@@ -272,26 +403,42 @@ public class Player extends EntityShooter {
         takeDamage(damage, null, null);
     }
 
-    public void takeDamage(int damage, BulletManager bulletManager, List<GameObject> entities) {
+    public void takeDamage(
+        int damage,
+        BulletManager bulletManager,
+        List<GameObject> entities
+    ) {
         if (isInvulnerable() || isDestroyed()) {
             if (isInvulnerable()) {
-                System.out.println(name + " is INVULNERABLE! (0 damage taken)");
+                System.out.println(
+                    name + " is INVULNERABLE! (0 damage taken)"
+                );
             }
             return;
         }
+
         this.hp -= damage;
+
         if (this.hp < 0) {
             this.hp = 0;
         }
+
         notifyHpChanged();
-        System.out.println(name + " took " + damage + " damage! Remaining HP: " + this.hp);
+
+        System.out.println(
+            name + " took " + damage + " damage! Remaining HP: " + this.hp
+        );
+
         if (this.hp == 0) {
             System.out.println(name + " was defeated (Pichuun~)! ");
             loseLife(bulletManager, entities);
         }
     }
 
-    public void loseLife(BulletManager bulletManager, List<GameObject> entities) {
+    public void loseLife(
+        BulletManager bulletManager,
+        List<GameObject> entities
+    ) {
         this.lives--;
         notifyLivesChanged();
 
@@ -300,10 +447,15 @@ public class Player extends EntityShooter {
         }
 
         if (this.lives > 0) {
-            System.out.println("[Player] " + name + " lost a life! Remaining Lives: " + this.lives + ". Respawning at (200, 50)...");
+            System.out.println(
+                "[Player] " + name + " lost a life! Remaining Lives: "
+                    + this.lives + ". Respawning at (200, 50)..."
+            );
             respawn();
         } else {
-            System.out.println("[Player] GAME OVER! " + name + " has run out of lives!");
+            System.out.println(
+                "[Player] GAME OVER! " + name + " has run out of lives!"
+            );
             destroy();
         }
     }
@@ -314,11 +466,14 @@ public class Player extends EntityShooter {
         this.y = 50;
         this.hp = 100;
         notifyHpChanged();
+
         this.invulnerableTimer = 3.0f;
+
         // [PERBAIKAN] Menggabungkan operator pengurangan power saat respawn
         this.power = Math.max(10, this.power - 16);
         updatePowerStrategy();
         notifyPowerChanged();
+
         this.spellCards = 3;
         notifySpellCardsChanged();
     }
@@ -330,10 +485,13 @@ public class Player extends EntityShooter {
         this.spellCards = 3;
         this.score = 0;
         this.grazeCount = 0;
+        this.points = 0;
+
         this.active = true;
         this.x = 200;
         this.y = 50;
         this.invulnerableTimer = 3.0f;
+
         updatePowerStrategy();
 
         notifyLivesChanged();
@@ -342,13 +500,18 @@ public class Player extends EntityShooter {
         notifySpellCardsChanged();
         notifyScoreChanged();
         notifyGrazeChanged();
+        notifyPointsChanged();
     }
 
     public void addScore(long points) {
         if (points > 0) {
             this.score += points;
             notifyScoreChanged();
-            System.out.println(getName() + " gained " + points + " pts! Total Score: " + this.score);
+
+            System.out.println(
+                getName() + " gained " + points
+                    + " pts! Total Score: " + this.score
+            );
         }
     }
 
@@ -368,35 +531,67 @@ public class Player extends EntityShooter {
         return invulnerableTimer;
     }
 
-    public int getLives() { return lives; }
+    public int getLives() {
+        return lives;
+    }
+
     public void setLives(int lives) {
         this.lives = lives;
         notifyLivesChanged();
     }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public int getHp() { return hp; }
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getHp() {
+        return hp;
+    }
+
     public void setHp(int hp) {
         this.hp = Math.max(0, hp);
         notifyHpChanged();
     }
-    public int getPower() { return power; }
+
+    public int getPower() {
+        return power;
+    }
+
     public void setPower(int power) {
         this.power = power;
         updatePowerStrategy();
         notifyPowerChanged();
     }
-    public int getSpellCards() { return spellCards; }
+
+    public int getSpellCards() {
+        return spellCards;
+    }
+
     public void setSpellCards(int spellCards) {
         this.spellCards = spellCards;
         notifySpellCardsChanged();
     }
-    public long getScore() { return score; }
+
+    public long getScore() {
+        return score;
+    }
+
+    public int getPoints() {
+        return points;
+    }
 
     @Override
     public Rectangle getCoreHitbox() {
-        return new Rectangle(x + (width / 2f) - 4f, y + (height / 2f) - 4f, 8f, 8f);
+        return new Rectangle(
+            x + (width / 2f) - 4f,
+            y + (height / 2f) - 4f,
+            8f,
+            8f
+        );
     }
 
     @Override
@@ -411,33 +606,64 @@ public class Player extends EntityShooter {
         if (shootTimer >= shootCooldown) {
             if (mainShootingPattern != null) {
                 // [PERBAIKAN] Menggabungkan operator pengurangan posisi X peluru utama
-                mainShootingPattern.execute(x + width / 2f - 8f, y + height, bulletManager, true);
+                mainShootingPattern.execute(
+                    x + width / 2f - 8f,
+                    y + height,
+                    bulletManager,
+                    true
+                );
             } else if (shootingPattern != null) {
                 // [PERBAIKAN] Menggabungkan operator pengurangan posisi X peluru fallback
-                shootingPattern.execute(x + width / 2f - 8f, y + height, bulletManager, true);
+                shootingPattern.execute(
+                    x + width / 2f - 8f,
+                    y + height,
+                    bulletManager,
+                    true
+                );
             } else {
                 // [PERBAIKAN] Menggabungkan operator pengurangan posisi X peluru default
-                bulletManager.spawnPlayerBullet(x + width / 2f - 8f, y + height, 0f, 400f, 10 + power);
+                bulletManager.spawnPlayerBullet(
+                    x + width / 2f - 8f,
+                    y + height,
+                    0f,
+                    400f,
+                    10 + power
+                );
             }
+
             shootTimer = 0f;
         }
 
-        if (sideShootingPattern != null && homingShootTimer >= homingCooldown) {
+        if (sideShootingPattern != null
+            && homingShootTimer >= homingCooldown) {
+
             // [PERBAIKAN] Menggabungkan operator pengurangan posisi X peluru samping (side shooting)
-            sideShootingPattern.execute(x + width / 2f - 8f, y + height, bulletManager, true);
+            sideShootingPattern.execute(
+                x + width / 2f - 8f,
+                y + height,
+                bulletManager,
+                true
+            );
+
             homingShootTimer = 0f;
         }
     }
 
-    public void useBomb(BulletManager bulletManager, List<GameObject> entities) {
+    public void useBomb(
+        BulletManager bulletManager,
+        List<GameObject> entities
+    ) {
         if (spellCards > 0) {
             spellCards--;
             notifySpellCardsChanged();
+
             invulnerableTimer = 5.0f;
+
             if (bulletManager != null) {
                 bulletManager.clearEnemyBullets(entities);
 
                 GameObject target = null;
+
                 if (entities != null) {
                     for (GameObject obj : entities) {
                         if (obj instanceof Enemy enemy && !enemy.isDestroyed()) {
@@ -447,9 +673,18 @@ public class Player extends EntityShooter {
                     }
                 }
 
-                bulletManager.spawnBombOrbs(x + width / 2f, y + height / 2f, target, entities);
+                bulletManager.spawnBombOrbs(
+                    x + width / 2f,
+                    y + height / 2f,
+                    target,
+                    entities
+                );
             }
-            System.out.println(name + " unleashes SPELL CARD (Fantasy Seal)! All enemy bullets cleared & 8 homing orbs launched!");
+
+            System.out.println(
+                name + " unleashes SPELL CARD (Fantasy Seal)! "
+                    + "All enemy bullets cleared & 8 homing orbs launched!"
+            );
         } else {
             System.out.println("No Spell Cards (Bombs) remaining!");
         }
@@ -465,15 +700,27 @@ public class Player extends EntityShooter {
         addScore(50);
     }
 
-    public ShootingPattern getMainShootingPattern() { return mainShootingPattern; }
-    public ShootingPattern getSideShootingPattern() { return sideShootingPattern; }
-    public float getShootCooldown() { return shootCooldown; }
-    public float getHomingCooldown() { return homingCooldown; }
+    public ShootingPattern getMainShootingPattern() {
+        return mainShootingPattern;
+    }
+
+    public ShootingPattern getSideShootingPattern() {
+        return sideShootingPattern;
+    }
+
+    public float getShootCooldown() {
+        return shootCooldown;
+    }
+
+    public float getHomingCooldown() {
+        return homingCooldown;
+    }
 
     @Override
     public void onCollision(Collidable other) {
         if (other instanceof Item) {
             Item item = (Item) other;
+
             if (!item.isCollected()) {
                 System.out.println("Player touches items");
                 collectItem(item);
@@ -484,11 +731,19 @@ public class Player extends EntityShooter {
 
     public Bullet shootBullet() {
         int damage = 10 + power;
-        System.out.println(name + " shoots bullet dealing " + damage + " DMG!");
 
-        com.ryoma.frontend.systems.AudioManager.getInstance().playShootSound();
+        System.out.println(
+            name + " shoots bullet dealing " + damage + " DMG!"
+        );
 
-        return EntityFactory.createPlayerBullet(this.x + (this.width / 2f) - 8f, this.y + this.height, damage);
+        com.ryoma.frontend.systems.AudioManager
+            .getInstance().playShootSound();
+
+        return EntityFactory.createPlayerBullet(
+            this.x + (this.width / 2f) - 8f,
+            this.y + this.height,
+            damage
+        );
     }
 
     @Override
@@ -496,14 +751,18 @@ public class Player extends EntityShooter {
         if (batch != null && active && !isDestroyed()) {
             if (invulnerableTimer > 0f) {
                 // [PERBAIKAN] Menggabungkan operator modulus (sisa bagi) untuk efek kedip invulnerabilitas
-                boolean visible = ((int) (invulnerableTimer * 16)) % 2 == 0;
+                boolean visible =
+                    ((int) (invulnerableTimer * 16)) % 2 == 0;
+
                 if (!visible) return;
             }
 
             if (focused) {
                 batch.setColor(1f, 1f, 1f, 0.5f);
             }
+
             super.render(batch);
+
             if (focused) {
                 batch.setColor(1f, 1f, 1f, 1.0f);
             }
@@ -513,21 +772,40 @@ public class Player extends EntityShooter {
     public void renderFocusIndicator(ShapeRenderer shapeRenderer) {
         if (focused && shapeRenderer != null && active) {
             Rectangle core = getCoreHitbox();
+
             shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
             shapeRenderer.setColor(Color.RED);
-            shapeRenderer.circle(core.x + core.width / 2f, core.y + core.height / 2f, 4f);
+
+            shapeRenderer.circle(
+                core.x + core.width / 2f,
+                core.y + core.height / 2f,
+                4f
+            );
+
             shapeRenderer.setColor(Color.WHITE);
-            shapeRenderer.circle(core.x + core.width / 2f, core.y + core.height / 2f, 2f);
+
+            shapeRenderer.circle(
+                core.x + core.width / 2f,
+                core.y + core.height / 2f,
+                2f
+            );
+
             shapeRenderer.end();
         }
     }
 
-    public boolean isFocused() { return focused; }
+    public boolean isFocused() {
+        return focused;
+    }
+
     public void setFocused(boolean focused) {
         if (this.focused != focused) {
             this.focused = focused;
             updatePowerStrategy();
         }
     }
-    public int getGrazeCount() { return grazeCount; }
+
+    public int getGrazeCount() {
+        return grazeCount;
+    }
 }

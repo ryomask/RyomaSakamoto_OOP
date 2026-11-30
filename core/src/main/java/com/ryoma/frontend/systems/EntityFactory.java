@@ -12,68 +12,157 @@ import com.ryoma.frontend.objects.items.ItemType;
 
 public class EntityFactory {
 
-    public static Player createPlayer(float x, float y, String name, int hp, int power, int spellCards) {
-        Animation<TextureRegion> idleAnim = AssetManager.getInstance().getAnimation("player_idle");
-        Player player = new Player(x, y, name, hp, power, spellCards);
+    public static Player createPlayer(
+        float x,
+        float y,
+        String name,
+        int hp,
+        int power,
+        int spellCards
+    ) {
+        Animation<TextureRegion> idleAnim =
+            AssetManager.getInstance().getAnimation("player_idle");
+
+        Player player = new Player(
+            x, y, name, hp, power, spellCards
+        );
+
         player.setAnimation(idleAnim);
+
         return player;
     }
 
-    public static Fairy createFairy(float x, float y, String name, int hp) {
-        Animation<TextureRegion> idleAnim = AssetManager.getInstance().getAnimation("fairy_idle_red");
+    public static Fairy createFairy(
+        float x,
+        float y,
+        String name,
+        int hp
+    ) {
+        Animation<TextureRegion> idleAnim =
+            AssetManager.getInstance().getAnimation("fairy_idle_red");
+
         Fairy fairy = new Fairy(x, y, name, hp);
         fairy.setAnimation(idleAnim);
+
         return fairy;
     }
 
-    public static Fairy createFairy(float x, float y, String name, int hp, String keyString) {
-        Animation<TextureRegion> idleAnim = AssetManager.getInstance().getAnimation(keyString);
+    public static Fairy createFairy(
+        float x,
+        float y,
+        String name,
+        int hp,
+        String keyString
+    ) {
+        Animation<TextureRegion> idleAnim =
+            AssetManager.getInstance().getAnimation(keyString);
+
         Fairy fairy = new Fairy(x, y, name, hp);
         fairy.setAnimation(idleAnim);
+
         return fairy;
     }
 
-    public static Boss createBoss(float x, float y, String name, int hp) {
-        Animation<TextureRegion> idleAnim = AssetManager.getInstance().getAnimation("boss_idle");
+    public static Boss createBoss(
+        float x,
+        float y,
+        String name,
+        int hp
+    ) {
         Boss boss = new Boss(x, y, name, hp);
-        boss.setAnimation(idleAnim);
-        return boss;
-    }
 
-    public static Item createItem(float x, float y, ItemType itemType) {
+        Animation<TextureRegion> idleAnim =
+            AssetManager.getInstance().getAnimation("boss_idle");
+
+        boss.setAnimation(idleAnim);
+
+        return boss;
+
+
+}
+
+    public static Item createItem(
+        float x,
+        float y,
+        ItemType itemType
+    ) {
         String key = switch (itemType) {
             case POWER -> "item_power";
             case POINT -> "item_point";
-            case BOMB  -> "item_bomb";
-            case LIFE  -> "item_life";
+            case BOMB -> "item_bomb";
+            case LIFE -> "item_life";
         };
-        TextureRegion sprite = AssetManager.getInstance().getTextureRegion(key);
+
+        TextureRegion sprite =
+            AssetManager.getInstance().getTextureRegion(key);
+
         Item item = new Item(x, y, itemType);
         item.setSprite(sprite);
+
         return item;
     }
 
-    public static Bullet createPlayerBullet(float x, float y, int damage, String spriteKey) {
-        String key = (spriteKey != null) ? spriteKey : "bullet_amulet";
-        TextureRegion sprite = AssetManager.getInstance().getTextureRegion(key);
-        Bullet bullet = new Bullet(x, y, BulletType.AMULET, damage);
+    public static Bullet createPlayerBullet(
+        float x,
+        float y,
+        int damage,
+        String spriteKey
+    ) {
+        String key = (spriteKey != null)
+            ? spriteKey
+            : "bullet_amulet";
+
+        TextureRegion sprite =
+            AssetManager.getInstance().getTextureRegion(key);
+
+        Bullet bullet = new Bullet(
+            x, y, BulletType.AMULET, damage
+        );
+
         bullet.setSprite(sprite);
+
         return bullet;
     }
 
-    public static Bullet createPlayerBullet(float x, float y, int damage) {
-        return createPlayerBullet(x, y, damage, "bullet_amulet");
+    public static Bullet createPlayerBullet(
+        float x,
+        float y,
+        int damage
+    ) {
+        return createPlayerBullet(
+            x, y, damage, "bullet_amulet"
+        );
     }
 
-    public static Bullet createEnemyBullet(float x, float y, int damage, String spriteKey) {
-        String key = (spriteKey != null) ? spriteKey : "bullet_danmaku";
-        TextureRegion sprite = AssetManager.getInstance().getTextureRegion(key);
-        Bullet bullet = new Bullet(x, y, 0f, BulletType.DANMAKU, damage);
+    public static Bullet createEnemyBullet(
+        float x,
+        float y,
+        int damage,
+        String spriteKey
+    ) {
+        String key = (spriteKey != null)
+            ? spriteKey
+            : "bullet_danmaku";
+
+        TextureRegion sprite =
+            AssetManager.getInstance().getTextureRegion(key);
+
+        Bullet bullet = new Bullet(
+            x, y, 0f, BulletType.DANMAKU, damage
+        );
+
         bullet.setSprite(sprite);
+
         return bullet;
     }
 
-    public static Bullet createEnemyBullet(float x, float y, int damage) {
-        return createEnemyBullet(x, y, damage, "bullet_danmaku");
+    public static Bullet createEnemyBullet(
+        float x,
+        float y,
+        int damage
+    ) {
+        return createEnemyBullet(
+            x, y, damage, "bullet_danmaku"
+        );
     }
 }

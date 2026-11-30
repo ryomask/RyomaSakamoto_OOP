@@ -1,3 +1,4 @@
+
 package com.ryoma.frontend;
 
 import com.badlogic.gdx.ApplicationAdapter;
@@ -10,6 +11,7 @@ import com.ryoma.frontend.systems.StageFacade;
 import com.ryoma.frontend.ui.GameHUD;
 
 public class Main extends ApplicationAdapter {
+
     private SpriteBatch batch;
     private GameHUD gameHUD;
     private StageFacade stage;
@@ -41,7 +43,9 @@ public class Main extends ApplicationAdapter {
 
         gameHUD.setStageClear(stage.isStageClear());
 
-        ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1f);
+        ScreenUtils.clear(0.05f, 0.02f, 0.06f, 1f);
+
+        gameHUD.renderBackground();
 
         batch.begin();
 
@@ -50,8 +54,6 @@ public class Main extends ApplicationAdapter {
         gameHUD.render(batch);
 
         batch.end();
-
-        gameHUD.renderBackground();
 
         stage.renderOverlay(gameHUD.getShapeRenderer());
     }

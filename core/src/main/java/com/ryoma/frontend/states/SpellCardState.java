@@ -1,7 +1,9 @@
+
 package com.ryoma.frontend.states;
 
 import com.ryoma.frontend.objects.GameObject;
 import com.ryoma.frontend.objects.enemies.Boss;
+import com.ryoma.frontend.systems.BulletManager;
 import com.ryoma.frontend.systems.LevelWaveManager;
 
 import java.util.List;
@@ -13,10 +15,12 @@ public abstract class SpellCardState implements WaveState {
     private static final float TEST_TIMEOUT_SECONDS = 4f;
 
     private final Random random = new Random();
+
     private List<Supplier<Attack>> blocks;
     private Attack currentBlock;
     private int blockIndex = -1;
     private float phaseTimer = 0f;
+    private boolean transitioned = false;
 
     protected abstract String getSpellName();
     protected abstract int getStartingLife();
@@ -24,54 +28,150 @@ public abstract class SpellCardState implements WaveState {
     protected abstract List<Supplier<Attack>> createAttackBlocks(GameObject player);
     protected abstract WaveState createNextState();
 
-    protected float getGlideDistance() { return 90f; }
-    protected float getGlideSeconds() { return 1.5f; }
-    protected boolean isFinalPhase() { return false; }
-    protected void onSpellStart(Boss boss) {}
-    protected void onSpellEnd(LevelWaveManager manager, Boss boss) {}
+    protected float getGlideDistance() {
+        return 90f;
+    }
+
+    protected float getGlideSeconds() {
+        return 1.5f;
+    }
+
+    protected boolean isFinalPhase() {
+        return false;
+    }
+
+    protected void onSpellStart(Boss boss) {
+    }
+
+    protected void onSpellEnd(LevelWaveManager manager, Boss boss) {
+    }
 
     // ====================================================
     // Core Methods
     // ====================================================
 
     // TODO: Implementasi method yang harusnya diwariskan dari WaveState, yaitu:
+    // - onEnter(): mengatur Boss, intro, HP, dan attack blocks.
+    // - update(): menjalankan spell dan memindahkan state setelah selesai.
 
-    // Ketika baru masuk State:
-    // 1. Pakai LevelWaveManager untuk *get* `Boss`!
-    // 2. Kalau Boss gaada, atau hancur, coba *spawn* di koordinat (200, 420) atas nama "Rumia", dengan HP sesuai nyawa awal spell saat ini.
-    // 3. Set HP saat ini boss sesuai nyawa awal spell. (Beda dengan Non-Spell: cukup ubah HP saat ini tanpa mereset maxHp).
-    // 4. Tentukan apakah boss tetap hidup saat zero HP:
-    //    jika fase ini adalah *final phase*, maka boss TIDAK boleh bertahan di HP 0!
-    // 5. Selama masa intro, buat boss tidak bisa kena *damage*, tetap *collidable*, dan atur *movementPattern*-nya ke posisi `home` dengan durasi `INTRO_SECONDS`.
-    // 6. Jalankan hook saat spell dimulai dengan parameter `boss`.
-    // 7. Isi variabel `blocks` dengan membuat blok-blok serangan memakai player dari `manager`.
+    @Override
+    public void onEnter(LevelWaveManager manager) {
+        phaseTimer = 0f;
+        blockIndex = -1;
+        currentBlock = null;
+        transitioned = false;
 
-    // Ketika meng-update:
-    // 1. Tambah `phaseTimer` sebesar `delta`.
-    // 2. Ambil `Boss` dari `manager` (cukup *get*, tidak perlu spawn lagi).
-    // 3. Kalau Boss ada (tidak `null`), belum hancur, dan `phaseTimer >= INTRO_SECONDS`:
-    //    3.1. Bila `currentBlock` masih `null`, buat agar boss kembali bisa kena *damage*.
-    //    3.2. Bila `currentBlock` masih `null` ATAU `currentBlock` sudah selesai, mulai blok serangan berikutnya lewat helper yang tersedia!
-    //    3.3. Update `currentBlock` dengan parameter `boss`, `bulletManager` dari `manager`, dan `delta`.
-    // 4. Hitung:
-    //    - timeout = (manager.getPlayer() == null) ? TEST_TIMEOUT_SECONDS : getTimeoutSeconds(),
-    //    - bossDefeated = (boss != null && boss.getHp() <= 0).
-    // 5. Jika `bossDefeated || phaseTimer >= timeout`:
-    //    5.1. Jika bulletManager dari `manager` tidak `null`, clear enemy bullet.
-    //    5.2. Jalankan hook saat spell berakhir dengan parameter `manager` dan `boss`.
-    //    5.3. Buat next state, dan pindah state dengan `manager`.
+        Boss boss = manager.getBoss();
 
-    // ====================================================
-    // Helper
-    // ====================================================
+        if (boss == null || boss.isDestroyed()) {
+            boss = manager.spawnBoss(
+                200f,
+                420f,
+                "Hong Meiling",
+                getStartingLife()
+            );
+        }
+
+        boss.setHp(getStartingLife());
+        boss.setSurvivesAtZeroHp(!isFinalPhase());
+        boss.setDamageable(false);
+        boss.setCollidable(true);
+        boss.setMovementPattern(
+            BossGlide.home(boss, INTRO_SECONDS)
+        );
+
+        onSpellStart(boss);
+
+        blocks = createAttackBlocks(manager.getPlayer());
+
+        System.out.println(
+            "[Stage 3] Spell Card: " + getSpellName()
+        );
+    }
+
+    @Override
+    public void update(LevelWaveManager manager, float delta) {
+        if (transitioned) {
+            return;
+        }
+
+        phaseTimer += delta;
+
+        Boss boss = manager.getBoss();
+
+        if (boss != null
+            && !boss.isDestroyed()
+            && phaseTimer >= INTRO_SECONDS) {
+
+            if (currentBlock == null) {
+                boss.setDamageable(true);
+                boss.setCollidable(true);
+            }
+
+            if (currentBlock == null || currentBlock.isFinished()) {
+                if (blocks != null && !blocks.isEmpty()) {
+                    startNextBlock(boss);
+                }
+            }
+
+            BulletManager bulletManager = manager.getBulletManager();
+
+            if (currentBlock != null) {
+                currentBlock.update(
+                    boss,
+                    bulletManager,
+                    delta
+                );
+            }
+        }
+
+        float timeout = manager.getPlayer() == null
+            ? TEST_TIMEOUT_SECONDS
+            : getTimeoutSeconds();
+
+        boolean bossDefeated =
+            boss != null && boss.getHp() <= 0;
+
+        if (bossDefeated || phaseTimer >= timeout) {
+            transitioned = true;
+
+            BulletManager bulletManager = manager.getBulletManager();
+
+            if (bulletManager != null) {
+                bulletManager.clearEnemyBullets();
+            }
+
+            onSpellEnd(manager, boss);
+
+            manager.setState(createNextState());
+        }
+    }
+
     private void startNextBlock(Boss boss) {
-        boolean firstBlock = (blockIndex < 0);
+        if (blocks == null || blocks.isEmpty()) {
+            return;
+        }
+
+        boolean firstBlock = blockIndex < 0;
+
         blockIndex = (blockIndex + 1) % blocks.size();
         currentBlock = blocks.get(blockIndex).get();
+
         if (!firstBlock) {
-            boss.setMovementPattern(BossGlide.random(boss, getGlideDistance(), getGlideSeconds(), random));
+            boss.setMovementPattern(
+                BossGlide.random(
+                    boss,
+                    getGlideDistance(),
+                    getGlideSeconds(),
+                    random
+                )
+            );
         }
-        System.out.println("[" + getClass().getSimpleName() + "] Rumia block: " + currentBlock.getName());
+
+        System.out.println(
+            "[" + getClass().getSimpleName()
+                + "] Hong Meiling block: "
+                + currentBlock.getName()
+        );
     }
 }
-

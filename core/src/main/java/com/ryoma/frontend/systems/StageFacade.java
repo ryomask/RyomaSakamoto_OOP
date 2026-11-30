@@ -1,6 +1,9 @@
+
 package com.ryoma.frontend.systems;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.ryoma.frontend.commands.Command;
 import com.ryoma.frontend.commands.InputHandler;
@@ -22,10 +25,42 @@ public class StageFacade {
     private final CollisionReferee collisionReferee = new CollisionReferee();
     private final InputHandler inputHandler = new InputHandler();
 
+    private final TextureRegion backgroundRegion;
+
     private final Player player;
     private LevelWaveManager waveManager;
 
     public StageFacade(GameObserver hud) {
+
+        // Memuat background Stage 3.
+        Texture background =
+            AssetManager.getInstance().loadTexture("stage3_background.png");
+
+        if (background != null) {
+            // Crop bagian tengah agar sesuai rasio area permainan.
+            int sourceWidth = Math.min(
+                background.getWidth(),
+                Math.round(
+                    background.getHeight()
+                        * PLAYFIELD_WIDTH
+                        / PLAYFIELD_HEIGHT
+                )
+            );
+
+            int sourceX =
+                (background.getWidth() - sourceWidth) / 2;
+
+            backgroundRegion = new TextureRegion(
+                background,
+                sourceX,
+                0,
+                sourceWidth,
+                background.getHeight()
+            );
+        } else {
+            backgroundRegion = null;
+        }
+
         player = EntityFactory.createPlayer(
             200, 50, "Reimu Hakurei", 100, 0, 3
         );
@@ -97,6 +132,17 @@ public class StageFacade {
     }
 
     public void render(SpriteBatch batch) {
+
+        if (backgroundRegion != null) {
+            batch.draw(
+                backgroundRegion,
+                0f,
+                0f,
+                PLAYFIELD_WIDTH,
+                PLAYFIELD_HEIGHT
+            );
+        }
+
         for (GameObject entity : entities) {
             if (!entity.isDestroyed()) {
                 entity.render(batch);

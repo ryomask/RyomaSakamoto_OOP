@@ -1,3 +1,4 @@
+
 package com.ryoma.frontend.systems;
 
 import com.ryoma.frontend.objects.GameObject;
@@ -6,13 +7,14 @@ import com.ryoma.frontend.objects.enemies.Boss;
 import com.ryoma.frontend.objects.enemies.Fairy;
 import com.ryoma.frontend.objects.items.Item;
 import com.ryoma.frontend.objects.items.ItemType;
-import com.ryoma.frontend.states.FairyWaveState;
+import com.ryoma.frontend.states.Stage3WaveState;
 import com.ryoma.frontend.states.WaveState;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class LevelWaveManager {
+
     private List<GameObject> entities;
     private BulletManager bulletManager;
     private Player player;
@@ -21,15 +23,24 @@ public class LevelWaveManager {
     private List<Fairy> fairies = new ArrayList<>();
     private WaveState currentState;
 
-    public LevelWaveManager(List<GameObject> entities, BulletManager bulletManager, Player player) {
+    public LevelWaveManager(
+        List<GameObject> entities,
+        BulletManager bulletManager,
+        Player player
+    ) {
         this.entities = entities;
         this.bulletManager = bulletManager;
         this.player = player;
 
-        setState(new FairyWaveState());
+        setState(new Stage3WaveState());
     }
 
-    public LevelWaveManager(List<GameObject> entities, BulletManager bulletManager, Boss boss, Fairy fairy) {
+    public LevelWaveManager(
+        List<GameObject> entities,
+        BulletManager bulletManager,
+        Boss boss,
+        Fairy fairy
+    ) {
         this.entities = entities;
         this.bulletManager = bulletManager;
         this.boss = boss;
@@ -39,7 +50,7 @@ public class LevelWaveManager {
             fairies.add(fairy);
         }
 
-        setState(new FairyWaveState());
+        setState(new Stage3WaveState());
     }
 
     public void setState(WaveState newState) {
@@ -60,8 +71,19 @@ public class LevelWaveManager {
         }
     }
 
-    public Fairy spawnFairy(float x, float y, String name, int hp) {
-        Fairy f = EntityFactory.createFairy(x, y, name, hp, "fairy_idle_blue");
+    public Fairy spawnFairy(
+        float x,
+        float y,
+        String name,
+        int hp
+    ) {
+        Fairy f = EntityFactory.createFairy(
+            x,
+            y,
+            name,
+            hp,
+            "fairy_idle_blue"
+        );
 
         if (entities != null && !entities.contains(f)) {
             entities.add(f);
@@ -76,8 +98,18 @@ public class LevelWaveManager {
         return f;
     }
 
-    public Boss spawnBoss(float x, float y, String name, int hp) {
-        Boss b = EntityFactory.createBoss(x, y, name, hp);
+    public Boss spawnBoss(
+        float x,
+        float y,
+        String name,
+        int hp
+    ) {
+        Boss b = EntityFactory.createBoss(
+            x,
+            y,
+            name,
+            hp
+        );
 
         if (entities != null && !entities.contains(b)) {
             entities.add(b);
@@ -88,8 +120,16 @@ public class LevelWaveManager {
         return b;
     }
 
-    public Item spawnItem(float x, float y, ItemType type) {
-        Item item = EntityFactory.createItem(x, y, type);
+    public Item spawnItem(
+        float x,
+        float y,
+        ItemType type
+    ) {
+        Item item = EntityFactory.createItem(
+            x,
+            y,
+            type
+        );
 
         if (entities != null && !entities.contains(item)) {
             entities.add(item);
@@ -112,10 +152,27 @@ public class LevelWaveManager {
         return true;
     }
 
-    public List<GameObject> getEntities() { return entities; }
-    public BulletManager getBulletManager() { return bulletManager; }
-    public Player getPlayer() { return player; }
-    public Boss getBoss() { return boss; }
-    public Fairy getFairy() { return fairy; }
-    public List<Fairy> getFairies() { return fairies; }
+    public List<GameObject> getEntities() {
+        return entities;
+    }
+
+    public BulletManager getBulletManager() {
+        return bulletManager;
+    }
+
+    public Player getPlayer() {
+        return player;
+    }
+
+    public Boss getBoss() {
+        return boss;
+    }
+
+    public Fairy getFairy() {
+        return fairy;
+    }
+
+    public List<Fairy> getFairies() {
+        return fairies;
+    }
 }
